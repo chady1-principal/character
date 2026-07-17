@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>수묵(水墨) - 마음을 담는 디지털 서예 연습기</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for traditional & elegant icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for Hanja & Korean calligraphy feeling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=East+Sea+Dokdo&family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <!-- Tone.js for healing procedural sounds -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <style>
+        body {
+            font-family: 'Noto Serif KR', serif;
+            touch-action: none; /* Prevent scrolling and bouncing on mobile */
+        }
+        .hanji-bg {
+            background-color: #f6f3eb;
+            background-image: 
+                radial-gradient(rgba(0,0,0,0.03) 1px, transparent 0),
+                radial-gradient(rgba(0,0,0,0.02) 2px, transparent 0);
+            background-size: 8px 8px, 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+        .dark-hanji-bg {
+            background-color: #1e1c19;
+            background-image: 
+                radial-gradient(rgba(255,255,255,0.02) 1px, transparent 0),
+                radial-gradient(rgba(255,255,255,0.01) 2px, transparent 0);
+            background-size: 8px 8px, 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+        /* Custom scrollbar for beautiful lists */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-stone-900 text-stone-100 min-h-screen flex flex-col overflow-hidden select-none">
+
+    <!-- App Container -->
+    <div class="flex-1 flex flex-col md:flex-row h-screen overflow-hidden">
+        
+        <!-- Sidebar - Left: Configuration & Idioms -->
+        <aside id="sidebar" class="w-full md:w-80 bg-stone-950 border-b md:border-b-0 md:border-r border-stone-800 flex flex-col z-20 transition-all duration-300">
+            <!-- Header -->
+            <div class="p-5 border-b border-stone-800 flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-full bg-stone-100 flex items-center justify-center text-stone-950 font-bold text-lg shadow-inner">墨</div>
+                    <div>
+                        <h1 class="font-bold text-lg tracking-wider text-stone-100">수묵 (水墨)</h1>
+                        <p class="text-xs text-stone-400">마음을 닦는 디지털 서예</p>
+                    </div>
+                </div>
+                <button id="toggle-sidebar" class="md:hidden text-stone-400 hover:text-stone-100 text-lg p-1">
+                    <i class="fa-solid fa-chevron-down"></i>
+                </button>
+            </div>
+
+            <!-- Content Area inside Sidebar -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-6">
+                <!-- Theme/Audio quick settings -->
+                <div class="flex justify-between items-center bg-stone-900/60 p-3 rounded-lg border border-stone-800">
+                    <div class="flex items-center space-x-3">
+                        <button id="btn-sound" class="w-10 h-10 rounded-full bg-stone-800 text-stone-400 hover:text-emerald-400 hover:bg-stone-700 transition flex items-center justify-center" title="명상 음악 토글">
+                            <i id="sound-icon" class="fa-solid fa-volume-xmark"></i>
+                        </button>
+                        <span class="text-xs text-stone-300">붓 소리 & 오음계 선율</span>
+                    </div>
+                    <button id="btn-theme" class="w-10 h-10 rounded-full bg-stone-800 text-stone-400 hover:text-amber-400 hover:bg-stone-700 transition flex items-center justify-center" title="테마 변경">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                    </button>
+                </div>
+
+                <!-- Ink Stone Preparation (벼루 갈기 미니 리추얼) -->
+                <div class="bg-stone-900/40 p-4 rounded-xl border border-stone-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-sm font-semibold text-stone-300"><i class="fa-solid fa-circle-notch mr-1.5 text-stone-500"></i> 먹 갈기 (준비)</h3>
+                        <span id="ink-percentage" class="text-xs font-mono text-stone-400 bg-stone-850 px-2 py-0.5 rounded">0%</span>
+                    </div>
+                    <p class="text-xs text-stone-400 mb-3">둥근 벼루 영역을 문질러 먹을 갈며 마음을 차분히 가라앉히세요.</p>
+                    <div class="flex justify-center my-2">
+                        <div id="ink-stone" class="w-28 h-28 rounded-full bg-radial from-stone-800 to-stone-950 border-4 border-stone-700 flex items-center justify-center cursor-pointer relative active:scale-95 transition-transform duration-200 shadow-lg">
+                            <div class="absolute inset-2 rounded-full border border-stone-600/20 bg-stone-900 flex items-center justify-center">
+                                <span class="text-[10px] text-stone-500 tracking-widest uppercase">磨墨 (마묵)</span>
+                            </div>
+                            <div id="ink-liquid" class="absolute inset-0 rounded-full bg-stone-950 opacity-0 transition-opacity duration-300"></div>
+                        </div>
+                    </div>
+                    <div class="w-full bg-stone-800 h-1.5 rounded-full overflow-hidden mt-3">
+                        <div id="ink-bar" class="bg-stone-400 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Idioms Category / Selection -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold text-stone-300"><i class="fa-solid fa-book-open mr-1.5 text-stone-500"></i> 서예 글귀 선택</h3>
+                    <div class="grid grid-cols-2 gap-1 mb-2">
+                        <button class="category-btn active px-3 py-1.5 rounded bg-stone-800 text-stone-100 text-xs border border-stone-700 transition" data-category="life">인생과 지혜</button>
+                        <button class="category-btn px-3 py-1.5 rounded bg-stone-900/60 text-stone-400 text-xs border border-transparent hover:bg-stone-800 transition" data-category="nature">자연과 풍경</button>
+                        <button class="category-btn px-3 py-1.5 rounded bg-stone-900/60 text-stone-400 text-xs border border-transparent hover:bg-stone-800 transition" data-category="spirit">정신과 명상</button>
+                        <button class="category-btn px-3 py-1.5 rounded bg-stone-900/60 text-stone-400 text-xs border border-transparent hover:bg-stone-800 transition" data-category="custom">자유 쓰기</button>
+                    </div>
+
+                    <!-- Idioms List Grid -->
+                    <div id="idioms-container" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                        <!-- Dynamic items loaded by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer: Breath Guide Helper -->
+            <div class="p-4 bg-stone-900/60 border-t border-stone-800">
+                <div class="flex items-center space-x-3">
+                    <div class="relative w-8 h-8 flex items-center justify-center">
+                        <span id="breath-circle" class="absolute w-6 h-6 rounded-full bg-teal-500/20 border border-teal-500/50 transition-all duration-1000 scale-100 animate-pulse"></span>
+                        <i class="fa-solid fa-wind text-teal-400 text-xs z-10"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-semibold text-stone-300" id="breath-txt">마음 챙김 호흡 중...</p>
+                        <p class="text-[10px] text-stone-400">숨을 가볍게 들이쉬고 내쉬며 쓰세요</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Canvas Content - Right -->
+        <main class="flex-1 flex flex-col relative bg-stone-950 overflow-hidden">
+            <!-- Canvas Toolbar (Top overlay or header) -->
+            <header class="bg-stone-900/90 backdrop-blur-md border-b border-stone-800 p-3 flex flex-wrap items-center justify-between z-10 px-6 gap-3">
+                <div class="flex items-center space-x-3">
+                    <button id="menu-trigger" class="md:hidden text-stone-300 hover:text-stone-100 px-2 py-1 bg-stone-800 rounded">
+                        <i class="fa-solid fa-bars mr-1.5"></i> 메뉴
+                    </button>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <h2 id="selected-phrase-title" class="font-bold text-stone-200 text-base">화양연화 (花樣年華)</h2>
+                            <button id="btn-next-phrase" class="px-2 py-0.5 text-[10px] rounded bg-stone-800 border border-stone-700 text-amber-400 hover:bg-stone-700 hover:text-amber-300 transition flex items-center space-x-1 shadow-inner active:scale-95 duration-150" title="다음 글귀로 넘어가기">
+                                <span>다음 글귀</span> 
+                                <i class="fa-solid fa-arrow-right-long text-[8px] animate-pulse"></i>
+                            </button>
+                        </div>
+                        <p id="selected-phrase-meaning" class="text-xs text-stone-400">인생에서 가장 아름답고 행복한 시간</p>
+                    </div>
+                </div>
+
+                <!-- Brush controls, Undo, Redo, Clear etc -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <!-- Guide toggle -->
+                    <button id="btn-toggle-guide" class="px-3 py-1.5 text-xs rounded-lg bg-stone-800 border border-stone-700 text-teal-400 hover:bg-stone-700 transition flex items-center gap-1.5" title="체본(가이드) 보이기/숨기기">
+                        <i class="fa-regular fa-eye"></i> <span>체본 표시</span>
+                    </button>
+
+                    <!-- Separation bar -->
+                    <div class="h-6 w-[1px] bg-stone-700 mx-1 hidden sm:block"></div>
+
+                    <!-- Colors -->
+                    <div class="flex items-center space-x-1.5 bg-stone-950 p-1 rounded-lg border border-stone-800">
+                        <button class="color-picker w-6 h-6 rounded-full bg-stone-950 border border-white flex items-center justify-center cursor-pointer active:scale-90 transition" data-color="#0e0e0d" title="오리지널 먹색">
+                            <span class="w-2.5 h-2.5 rounded-full bg-stone-950"></span>
+                        </button>
+                        <button class="color-picker w-6 h-6 rounded-full bg-red-700 border border-transparent flex items-center justify-center cursor-pointer active:scale-90 transition" data-color="#9a241b" title="주색 (인주 빨간색)">
+                            <span class="w-2.5 h-2.5 rounded-full bg-red-700"></span>
+                        </button>
+                        <button class="color-picker w-6 h-6 rounded-full bg-amber-400 border border-transparent flex items-center justify-center cursor-pointer active:scale-90 transition" data-color="#bda03c" title="황금색">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        </button>
+                    </div>
+
+                    <!-- Size controls -->
+                    <div class="flex items-center space-x-1 bg-stone-950 p-1 rounded-lg border border-stone-800">
+                        <button id="btn-brush-dec" class="w-6 h-6 rounded bg-stone-800 text-stone-400 hover:text-stone-100 flex items-center justify-center text-xs"><i class="fa-solid fa-minus"></i></button>
+                        <span id="brush-size-display" class="text-xs font-mono px-1 w-6 text-center text-stone-300">20</span>
+                        <button id="btn-brush-inc" class="w-6 h-6 rounded bg-stone-800 text-stone-400 hover:text-stone-100 flex items-center justify-center text-xs"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <!-- Wetness/Dilution (농담 조절) -->
+                    <div class="flex items-center space-x-1 bg-stone-950 p-1 rounded-lg border border-stone-800" title="먹물의 농담(Wetness) 조절">
+                        <i class="fa-solid fa-droplet text-[10px] text-stone-500 pl-1"></i>
+                        <input type="range" id="brush-opacity" min="0.1" max="1.0" step="0.05" value="0.9" class="w-16 h-1 bg-stone-700 rounded-lg appearance-none cursor-pointer accent-stone-400">
+                    </div>
+
+                    <!-- Separation bar -->
+                    <div class="h-6 w-[1px] bg-stone-700 mx-1 hidden sm:block"></div>
+
+                    <!-- Undo, Clear, Save -->
+                    <button id="btn-undo" class="p-2 text-xs rounded bg-stone-800 hover:bg-stone-700 text-stone-300 hover:text-stone-100 transition" title="되돌리기">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                    <button id="btn-clear" class="px-3 py-1.5 text-xs rounded bg-rose-950/40 border border-rose-900/50 hover:bg-rose-900/60 text-rose-300 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> <span>화폭 지우기</span>
+                    </button>
+                    <button id="btn-export" class="px-3 py-1.5 text-xs rounded bg-stone-100 hover:bg-white text-stone-950 font-semibold transition flex items-center gap-1.5 shadow-md">
+                        <i class="fa-solid fa-download"></i> <span>작품 저장</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Canvas Container -->
+            <div class="flex-1 w-full h-full relative flex items-center justify-center p-4 md:p-8">
+                <!-- Hanji Background Board -->
+                <div id="canvas-wrapper" class="w-full h-full max-w-5xl max-h-[75vh] rounded-2xl shadow-2xl relative overflow-hidden transition-all duration-500 hanji-bg border-4 border-stone-850">
+                    
+                    <!-- Guide Overlay (Traditional Calligraphy Character Guide) -->
+                    <div id="guide-overlay" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none z-0 transition-opacity duration-300 opacity-25">
+                        <!-- Massive characters for tracing -->
+                        <div id="guide-hanja" class="text-[12vw] md:text-[8vw] font-bold text-stone-950/40 tracking-[2rem] pl-[2rem] text-center select-none" style="font-family: 'Noto Serif KR', serif;">
+                            花樣年華
+                        </div>
+                        <!-- Korean phonetics helper below -->
+                        <div id="guide-hangul" class="text-lg md:text-2xl text-stone-600/50 mt-4 tracking-widest pl-[1.5rem] font-medium" style="font-family: 'Noto Serif KR', serif;">
+                            화 양 연 화
+                        </div>
+                    </div>
+
+                    <!-- Interactive Drawing Canvas -->
+                    <canvas id="calligraphy-canvas" class="absolute inset-0 w-full h-full z-10 cursor-crosshair"></canvas>
+                    
+                    <!-- Ink level overlay prompt if ink is 0% -->
+                    <div id="ink-alert-overlay" class="absolute inset-0 bg-stone-950/85 backdrop-blur-sm z-30 flex flex-col items-center justify-center text-center p-6 transition-all duration-500 hidden">
+                        <div class="w-20 h-20 rounded-full border border-stone-800 flex items-center justify-center text-stone-400 text-3xl mb-4 bg-stone-900 animate-bounce">
+                            <i class="fa-solid fa-wine-glass"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-stone-100 mb-2">벼루에 먹물이 말랐습니다</h4>
+                        <p class="text-sm text-stone-400 max-w-xs mb-6">좌측 메뉴의 벼루(磨墨)를 원형으로 문질러 신선한 먹을 가신 뒤, 마음을 정돈하고 글을 쓰십시오.</p>
+                        <button id="btn-quick-ink" class="px-5 py-2 rounded-full bg-stone-200 text-stone-950 font-bold hover:bg-white active:scale-95 transition text-xs tracking-wider">
+                            정성껏 먹 갈기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Floating Wisdom Button in Bottom Right -->
+                <button id="btn-wisdom" class="absolute bottom-6 right-6 md:bottom-8 md:right-8 z-20 px-4 py-2.5 bg-stone-900/90 hover:bg-stone-800 border border-stone-800 text-amber-400 hover:text-amber-300 rounded-full shadow-2xl flex items-center space-x-2 transition-all duration-300 hover:scale-105 active:scale-95 group" title="마음 수양을 돕는 오늘의 한 마디">
+                    <i class="fa-solid fa-feather-pointed text-xs animate-bounce group-hover:scale-110 transition"></i>
+                    <span id="wisdom-txt" class="text-xs font-semibold tracking-wider opacity-100 transition-opacity duration-300">오늘의 한 마디: 비우면 채워집니다.</span>
+                </button>
+            </div>
+
+            <!-- Meditation Breath Bar Indicator at the very bottom -->
+            <div class="h-1 bg-stone-850 w-full relative">
+                <div id="breath-progress" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 w-1/2 transition-all duration-[3000ms] ease-in-out"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Alert / Toast Box (Position adjusted upward to avoid overlap) -->
+    <div id="toast" class="fixed bottom-24 right-6 z-50 bg-stone-900/95 border border-stone-800 text-stone-200 px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 pointer-events-none transform translate-y-20 opacity-0 transition-all duration-300">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg" class="text-xs font-semibold">설정이 저장되었습니다.</span>
+    </div>
+
+    <script>
+        // --- DATA & STATE MANAGEMENT ---
+        const idiomsData = {
+            life: [
+                { hanja: "花樣年華", hangul: "화양연화", title: "화양연화 (花樣年華)", meaning: "인생에서 가장 아름답고 행복한 시간" },
+                { hanja: "初心不忘", hangul: "초심불망", title: "초심불망 (初心不忘)", meaning: "처음 품은 다짐과 따뜻한 마음을 잊지 않음" },
+                { hanja: "大器晩成", hangul: "대기만성", title: "대기만성 (大器晩成)", meaning: "크게 될 사람은 오랜 노력과 고난을 거쳐 늦게 이루어짐" },
+                { hanja: "深思考慮", hangul: "심사고려", title: "심사고려 (深思考慮)", meaning: "깊이 생각하고 신중하게 앞날을 헤아림" },
+                { hanja: "日日新", hangul: "일일신", title: "일일신 (日日新)", meaning: "나날이 새로워지며 어제와 다른 나를 채워나감" }
+            ],
+            nature: [
+                { hanja: "上善若水", hangul: "상선약수", title: "상선약수 (上善若水)", meaning: "최고의 선은 다투지 않고 흐르는 물과 같다" },
+                { hanja: "武陵桃源", hangul: "무릉도원", title: "무릉도원 (武陵桃源)", meaning: "현실을 벗어난 평화롭고 아름다운 마음의 안식처" },
+                { hanja: "松茂柏悅", hangul: "송무백열", title: "송무백열 (松茂柏悅)", meaning: "소나무가 무성하니 측백나무가 기뻐하듯 벗의 성공을 아낌없이 기뻐함" },
+                { hanja: "淸風明月", hangul: "청풍명월", title: "청풍명월 (淸風明月)", meaning: "맑은 바람과 밝은 달, 자연과 동화된 욕심 없는 마음" }
+            ],
+            spirit: [
+                { hanja: "虛心平意", hangul: "허심평의", title: "허심평의 (虛心平意)", meaning: "마음을 비우고 뜻을 평온하게 다스려 흔들림이 없음" },
+                { hanja: "安貧樂道", hangul: "안빈낙도", title: "안빈낙도 (安貧樂道)", meaning: "가난함에 구애받지 않고 평화롭고 도덕적인 정신을 즐김" },
+                { hanja: "靜中動", hangul: "정중동", title: "정중동 (靜中動)", meaning: "고요한 침묵 속에 우주의 깊은 움직임이 살아 숨 쉼" },
+                { hanja: "一念通天", hangul: "일념통천", title: "일념통천 (一念通天)", meaning: "간절하고 맑은 한 가지 마음은 능히 하늘도 감동시킴" }
+            ],
+            custom: [
+                { hanja: "平和", hangul: "평화", title: "평화 (平和)", meaning: "마음에 거친 물결이 잦아들고 아늑한 평온에 가 닿음" },
+                { hanja: "飛上", hangul: "비상", title: "비상 (飛上)", meaning: "어두운 장막을 뚫고 솟아올라 푸른 하늘에 이르는 날갯짓" },
+                { hanja: "感謝", hangul: "감사", title: "감사 (感謝)", meaning: "존재하는 모든 인연에 온정과 고마움을 느끼는 고결한 마음" }
+            ]
+        };
+
+        let appState = {
+            currentCategory: 'life',
+            selectedPhrase: idiomsData.life[0],
+            inkLevel: 100, // Starts fully loaded, decays over drawing.
+            isDarkMode: true,
+            soundOn: false,
+            guideOn: true,
+            brushColor: '#0e0e0d',
+            brushSize: 18,
+            brushOpacity: 0.9,
+            history: [],
+            historyIndex: -1
+        };
+
+        // DOM elements
+        const elements = {
+            canvas: document.getElementById('calligraphy-canvas'),
+            canvasWrapper: document.getElementById('canvas-wrapper'),
+            guideOverlay: document.getElementById('guide-overlay'),
+            guideHanja: document.getElementById('guide-hanja'),
+            guideHangul: document.getElementById('guide-hangul'),
+            sidebar: document.getElementById('sidebar'),
+            toggleSidebarBtn: document.getElementById('toggle-sidebar'),
+            menuTrigger: document.getElementById('menu-trigger'),
+            btnSound: document.getElementById('btn-sound'),
+            soundIcon: document.getElementById('sound-icon'),
+            btnTheme: document.getElementById('btn-theme'),
+            btnToggleGuide: document.getElementById('btn-toggle-guide'),
+            inkStone: document.getElementById('ink-stone'),
+            inkLiquid: document.getElementById('ink-liquid'),
+            inkPercentage: document.getElementById('ink-percentage'),
+            inkBar: document.getElementById('ink-bar'),
+            idiomsContainer: document.getElementById('idioms-container'),
+            categoryBtns: document.querySelectorAll('.category-btn'),
+            selectedPhraseTitle: document.getElementById('selected-phrase-title'),
+            selectedPhraseMeaning: document.getElementById('selected-phrase-meaning'),
+            btnBrushDec: document.getElementById('btn-brush-dec'),
+            btnBrushInc: document.getElementById('btn-brush-inc'),
+            brushSizeDisplay: document.getElementById('brush-size-display'),
+            brushOpacityInput: document.getElementById('brush-opacity'),
+            colorPickers: document.querySelectorAll('.color-picker'),
+            btnUndo: document.getElementById('btn-undo'),
+            btnClear: document.getElementById('btn-clear'),
+            btnExport: document.getElementById('btn-export'),
+            inkAlertOverlay: document.getElementById('ink-alert-overlay'),
+            btnQuickInk: document.getElementById('btn-quick-ink'),
+            toast: document.getElementById('toast'),
+            toastMsg: document.getElementById('toast-msg'),
+            breathCircle: document.getElementById('breath-circle'),
+            breathTxt: document.getElementById('breath-txt'),
+            breathProgress: document.getElementById('breath-progress'),
+            btnWisdom: document.getElementById('btn-wisdom'),
+            wisdomTxt: document.getElementById('wisdom-txt'),
+            btnNextPhrase: document.getElementById('btn-next-phrase')
+        };
+
+        // --- WISDOM QUOTE LIST & LOGIC ---
+        const wisdomQuotes = [
+            "오늘의 한 마디: 비우면 채워집니다.",
+            "오늘의 한 마디: 붓끝에 온전히 마음을 가두어 보세요.",
+            "오늘의 한 마디: 흐르는 물은 어떤 길도 마다하지 않습니다.",
+            "오늘의 한 마디: 서두르지 않는 고요가 곧 명필의 시작입니다.",
+            "오늘의 한 마디: 한 획을 정성스레 그으며 고뇌를 지웁니다.",
+            "오늘의 한 마디: 대나무처럼 늘 유연하게 처신하되 뿌리는 곧게.",
+            "오늘의 한 마디: 붓은 강한 완력보다 온화한 유연성으로 긋는 법.",
+            "오늘의 한 마디: 맑은 먹 향에 실어 잡념을 멀리 보냅니다.",
+            "오늘의 한 마0디: 마음 깊은 곳 호흡의 온도를 손끝에 실어보세요."
+        ];
+        let currentWisdomIndex = 0;
+
+        elements.btnWisdom.addEventListener('click', () => {
+            // Fade-out class
+            elements.wisdomTxt.classList.add('opacity-0');
+
+            // Play delicate sound when clicked (if sound is active)
+            if (appState.soundOn && audioInitialized) {
+                const notes = ["G4", "A4", "C5", "D5"];
+                const randomNote = notes[Math.floor(Math.random() * notes.length)];
+                synth.triggerAttackRelease(randomNote, "4n", undefined, 0.4);
+            }
+
+            // Change content then fade-in back
+            setTimeout(() => {
+                currentWisdomIndex = (currentWisdomIndex + 1) % wisdomQuotes.length;
+                elements.wisdomTxt.innerText = wisdomQuotes[currentWisdomIndex];
+                elements.wisdomTxt.classList.remove('opacity-0');
+            }, 300);
+        });
+
+        // --- AUDIO SYNTHESIS (Tone.js) ---
+        let synth, ambientDrone, filter;
+        let audioInitialized = false;
+
+        function initAudio() {
+            if (audioInitialized) return;
+            
+            // Traditional soundscape: Soft low drone + resonant gong/chime scale
+            filter = new Tone.Filter({
+                type: "lowpass",
+                frequency: 800,
+                Q: 1
+            }).toDestination();
+
+            // Simple synthesizer that simulates a traditional string resonance (gayageum/chime hybrid)
+            synth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "sine" },
+                envelope: {
+                    attack: 0.1,
+                    decay: 1.5,
+                    sustain: 0.2,
+                    release: 2.0
+                }
+            }).connect(filter);
+            
+            synth.volume.value = -12;
+
+            // Soft atmospheric brown noise for brush rubbing paper effect
+            brushNoise = new Tone.Noise("pink").start();
+            brushFilter = new Tone.Filter(400, "lowpass").toDestination();
+            brushVolume = new Tone.Volume(-Infinity).connect(brushFilter);
+            brushNoise.connect(brushVolume);
+
+            audioInitialized = true;
+        }
+
+        // Pentatonic Scale (Oriental Chime Tuning - Gong, Shang, Jiao, Zhi, Yu)
+        const orientalScale = ["C4", "D4", "E4", "G4", "A4", "C5", "D5", "E5", "G5", "A5"];
+        
+        function triggerBrushSound(velocity) {
+            if (!appState.soundOn || !audioInitialized) return;
+            
+            // Adjust volume of paper brushing noise dynamically based on writing speed
+            const targetVol = Tone.gainToDb(Math.min(0.2, velocity * 0.05));
+            brushVolume.volume.rampTo(targetVol, 0.1);
+
+            // Periodically, play subtle pentatonic chime relative to brush movements
+            if (Math.random() < 0.04) {
+                const noteIndex = Math.floor(Math.min(velocity, 9));
+                const note = orientalScale[noteIndex % orientalScale.length];
+                synth.triggerAttackRelease(note, "1n", undefined, 0.4);
+            }
+        }
+
+        function stopBrushSound() {
+            if (!appState.soundOn || !audioInitialized) return;
+            brushVolume.volume.rampTo(-Infinity, 0.3);
+        }
+
+        // Toggle sound state
+        elements.btnSound.addEventListener('click', async () => {
+            if (!audioInitialized) {
+                await Tone.start();
+                initAudio();
+            }
+            
+            appState.soundOn = !appState.soundOn;
+            if (appState.soundOn) {
+                elements.soundIcon.className = "fa-solid fa-volume-high text-emerald-400";
+                showToast("소리 선율이 켜졌습니다. 붓글씨 소리를 느껴보세요.");
+            } else {
+                elements.soundIcon.className = "fa-solid fa-volume-xmark";
+                if (brushVolume) brushVolume.volume.value = -Infinity;
+                showToast("소리를 음소거했습니다.");
+            }
+        });
+
+        // --- ADVANCED CALLIGRAPHY CANVAS ---
+        const ctx = elements.canvas.getContext('2d');
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let lastWidth = appState.brushSize;
+        let points = [];
+
+        // Setup Canvas Sizing with safety bounds
+        function resizeCanvas() {
+            const rect = elements.canvasWrapper.getBoundingClientRect();
+            
+            // Set minimum dimension as 1px to avoid 0 size InvalidStateError
+            const targetWidth = Math.max(1, rect.width || 0);
+            const targetHeight = Math.max(1, rect.height || 0);
+
+            // Store contents first to redraw on resize (only if current canvas has a valid drawable size)
+            const tempCanvas = document.createElement('canvas');
+            let hasContents = false;
+            
+            if (elements.canvas.width > 0 && elements.canvas.height > 0) {
+                tempCanvas.width = elements.canvas.width;
+                tempCanvas.height = elements.canvas.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                if (tempCtx) {
+                    try {
+                        tempCtx.drawImage(elements.canvas, 0, 0);
+                        hasContents = true;
+                    } catch (e) {
+                        console.warn("Canvas background copy skipped during initialization:", e);
+                    }
+                }
+            }
+
+            elements.canvas.width = targetWidth;
+            elements.canvas.height = targetHeight;
+
+            // Re-apply smoothing & restore image
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            if (hasContents && tempCanvas.width > 0 && tempCanvas.height > 0) {
+                try {
+                    ctx.drawImage(tempCanvas, 0, 0, targetWidth, targetHeight);
+                } catch (e) {
+                    console.warn("Failed to restore canvas content:", e);
+                }
+            }
+            
+            saveCanvasState();
+        }
+
+        // Dynamic brush physics logic: calculating speed and applying a variable width
+        function getDistance(p1, p2) {
+            return Math.sqrt(Math.pow(p2.x - p1.x, 2) + Math.pow(p2.y - p1.y, 2));
+        }
+
+        function drawSegment(p1, p2, width) {
+            if (appState.inkLevel <= 0) {
+                showInkAlert();
+                return;
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            
+            // Draw calligraphy strokes using Bezier/Quadratic Curves with simulated bristles & ink dilution
+            ctx.strokeStyle = appState.brushColor;
+            ctx.lineWidth = width;
+            
+            // Dynamic alpha (wetness/dryness) simulation
+            // Fast moves disperse ink and make it look dryer (bristles texture)
+            const speedFactor = Math.min(1.5, p1.speed || 1);
+            let currentOpacity = appState.brushOpacity;
+            
+            // Simulated ink consumption
+            appState.inkLevel = Math.max(0, appState.inkLevel - (width * 0.0015));
+            updateInkDisplay();
+
+            // Slower speed = heavier ink saturation; Faster speed = dryer stroke texture
+            if (speedFactor > 1.1) {
+                currentOpacity *= 0.75;
+                // Add tiny organic ink droplets or dry spots using slight canvas composite modification
+                ctx.globalAlpha = currentOpacity;
+            } else {
+                ctx.globalAlpha = currentOpacity;
+            }
+
+            // Draw shadow for visual organic ink-spread (수묵 번짐) effect on Hanji paper
+            ctx.shadowColor = appState.brushColor;
+            ctx.shadowBlur = width * 0.12; 
+            
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+            ctx.shadowBlur = 0; // reset
+        }
+
+        // --- DRAW EVENTS HANDLING (Touch & Mouse Support) ---
+        function getCoordinates(e) {
+            const rect = elements.canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top,
+                time: Date.now()
+            };
+        }
+
+        function startDrawing(e) {
+            e.preventDefault();
+            if (appState.inkLevel <= 0) {
+                showInkAlert();
+                return;
+            }
+            
+            isDrawing = true;
+            const coords = getCoordinates(e);
+            lastX = coords.x;
+            lastY = coords.y;
+            lastWidth = appState.brushSize;
+            
+            points = [{ x: coords.x, y: coords.y, time: coords.time, speed: 0 }];
+            
+            if (appState.soundOn) initAudio();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            e.preventDefault();
+
+            const coords = getCoordinates(e);
+            const lastPoint = points[points.length - 1];
+            
+            const dist = getDistance(lastPoint, coords);
+            const timeDiff = coords.time - lastPoint.time || 1;
+            const speed = dist / timeDiff; // Pixels per millisecond
+
+            // Store current point speed
+            coords.speed = speed;
+            points.push(coords);
+
+            // Brush stroke width physics formulation
+            // Fast drawing = thinner stroke, Slow drawing = thicker/soaked stroke
+            const maxWidth = appState.brushSize * 1.4;
+            const minWidth = appState.brushSize * 0.25;
+            
+            // Calculate dynamic target width based on movement velocity
+            let targetWidth = appState.brushSize * (1.1 / (1 + speed * 0.7));
+            if (targetWidth > maxWidth) targetWidth = maxWidth;
+            if (targetWidth < minWidth) targetWidth = minWidth;
+
+            // Interpolate brush width smoothly to simulate flexible real-life bamboo brush tip (붓끝)
+            const smoothedWidth = lastWidth * 0.8 + targetWidth * 0.2;
+
+            drawSegment(lastPoint, coords, smoothedWidth);
+            triggerBrushSound(speed);
+
+            lastX = coords.x;
+            lastY = coords.y;
+            lastWidth = smoothedWidth;
+            
+            // Prevent keeping infinite points
+            if (points.length > 50) points.shift();
+        }
+
+        function stopDrawing() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            stopBrushSound();
+            saveCanvasState();
+        }
+
+        // Setup Event Listeners
+        elements.canvas.addEventListener('mousedown', startDrawing);
+        elements.canvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', stopDrawing);
+
+        elements.canvas.addEventListener('touchstart', startDrawing, { passive: false });
+        elements.canvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', stopDrawing);
+
+
+        // --- CANVAS CONTROL & UTILITY ---
+
+        // History Management for Undo feature with safety constraints
+        function saveCanvasState() {
+            if (elements.canvas.width <= 0 || elements.canvas.height <= 0) return;
+            
+            try {
+                const state = elements.canvas.toDataURL();
+                
+                // If we are at the end of the line, truncate forward history
+                if (appState.historyIndex < appState.history.length - 1) {
+                    appState.history = appState.history.slice(0, appState.historyIndex + 1);
+                }
+                
+                appState.history.push(state);
+                // Restrict maximum history levels to avoid heavy browser memory
+                if (appState.history.length > 25) {
+                    appState.history.shift();
+                }
+                appState.historyIndex = appState.history.length - 1;
+            } catch (e) {
+                console.warn("Could not save canvas state:", e);
+            }
+        }
+
+        // Undo functionality
+        elements.btnUndo.addEventListener('click', () => {
+            if (appState.historyIndex > 0) {
+                appState.historyIndex--;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = appState.history[appState.historyIndex];
+                showToast("마지막 획을 되돌렸습니다.");
+            } else if (appState.historyIndex === 0) {
+                // Return to pure blank canvas
+                ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+                appState.historyIndex = -1;
+                showToast("화폭이 깨끗해졌습니다.");
+            }
+        });
+
+        // Clear Canvas
+        elements.btnClear.addEventListener('click', () => {
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+            saveCanvasState();
+            showToast("수묵 화폭을 깨끗이 비웠습니다.");
+        });
+
+        // Save artwork with Hanji parchment background intact
+        elements.btnExport.addEventListener('click', () => {
+            // Create a virtual secondary canvas to merge the rich parchment texture and the beautiful brush drawing
+            const exportCanvas = document.createElement('canvas');
+            exportCanvas.width = elements.canvas.width;
+            exportCanvas.height = elements.canvas.height;
+            const expCtx = exportCanvas.getContext('2d');
+
+            // Draw parchment traditional paper look on virtual canvas
+            expCtx.fillStyle = appState.isDarkMode ? '#1e1c19' : '#f6f3eb';
+            expCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+            
+            // Draw elegant paper texture details if possible
+            expCtx.fillStyle = appState.isDarkMode ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.03)';
+            for (let i = 0; i < exportCanvas.width; i += 12) {
+                for (let j = 0; j < exportCanvas.height; j += 12) {
+                    if (Math.random() > 0.4) {
+                        expCtx.fillRect(i, j, 1.5, 1.5);
+                    }
+                }
+            }
+
+            // Draw the user's gorgeous calligraphy on top
+            expCtx.drawImage(elements.canvas, 0, 0);
+
+            // Execute safe image download sequence
+            const dataUrl = exportCanvas.toDataURL('image/png');
+            const downloadLink = document.createElement('a');
+            downloadLink.href = dataUrl;
+            downloadLink.download = `수묵서예_${appState.selectedPhrase.hangul}_${Date.now()}.png`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+
+            showToast("화폭에 적힌 명필이 갤러리에 저장되었습니다.");
+        });
+
+
+        // --- TRADITIONAL INK STONE GRINDING RITUAL (벼루 갈기) ---
+        let grinding = false;
+        let lastAngle = null;
+
+        function getCenterOffset(e, element) {
+            const rect = element.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { dx: clientX - cx, dy: clientY - cy };
+        }
+
+        function handleInkGrind(e) {
+            e.preventDefault();
+            const { dx, dy } = getCenterOffset(e, elements.inkStone);
+            const currentAngle = Math.atan2(dy, dx);
+            
+            if (lastAngle !== null) {
+                // Calculate angular change
+                let diff = currentAngle - lastAngle;
+                // Standardize wrap-around boundaries
+                if (diff > Math.PI) diff -= Math.PI * 2;
+                if (diff < -Math.PI) diff += Math.PI * 2;
+
+                // Circular motion absolute contribution to ink thickness
+                if (Math.abs(diff) > 0.05) {
+                    appState.inkLevel = Math.min(100, appState.inkLevel + Math.abs(diff) * 2.5);
+                    updateInkDisplay();
+                    
+                    // Ripple ink liquid visual reflection
+                    elements.inkLiquid.style.opacity = (appState.inkLevel / 100) * 0.9;
+                    elements.inkLiquid.style.transform = `rotate(${currentAngle}rad) scale(${0.9 + (appState.inkLevel/500)})`;
+
+                    // Soft sound interaction while grinding ink
+                    if (appState.soundOn && audioInitialized) {
+                        if (Math.random() < 0.15) {
+                            synth.triggerAttackRelease("C3", "4n", undefined, 0.15);
+                        }
+                    }
+
+                    if (appState.inkLevel >= 100) {
+                        elements.inkAlertOverlay.classList.add('hidden');
+                        showToast("정성스럽게 먹물이 다 준비되었습니다. 이제 명필을 남기십시오.");
+                        stopGrinding();
+                    }
+                }
+            }
+            lastAngle = currentAngle;
+        }
+
+        function startGrinding() {
+            grinding = true;
+            lastAngle = null;
+        }
+
+        function stopGrinding() {
+            grinding = false;
+            lastAngle = null;
+        }
+
+        // Event listeners for ink stone interaction
+        elements.inkStone.addEventListener('mousedown', startGrinding);
+        elements.inkStone.addEventListener('mousemove', (e) => { if (grinding) handleInkGrind(e); });
+        window.addEventListener('mouseup', stopGrinding);
+
+        elements.inkStone.addEventListener('touchstart', startGrinding, { passive: false });
+        elements.inkStone.addEventListener('touchmove', (e) => { if (grinding) handleInkGrind(e); }, { passive: false });
+        window.addEventListener('touchend', stopGrinding);
+
+        elements.btnQuickInk.addEventListener('click', () => {
+            appState.inkLevel = 100;
+            updateInkDisplay();
+            elements.inkAlertOverlay.classList.add('hidden');
+            showToast("맑은 정신으로 서예를 시작합니다.");
+        });
+
+        function updateInkDisplay() {
+            const intInk = Math.round(appState.inkLevel);
+            elements.inkPercentage.innerText = `${intInk}%`;
+            elements.inkBar.style.width = `${intInk}%`;
+            
+            // Adjust bar color based on level status
+            if (intInk > 40) {
+                elements.inkBar.className = "bg-stone-400 h-full w-0 transition-all duration-300";
+            } else if (intInk > 15) {
+                elements.inkBar.className = "bg-amber-500 h-full w-0 transition-all duration-300";
+            } else {
+                elements.inkBar.className = "bg-rose-500 h-full w-0 transition-all duration-300 animate-pulse";
+            }
+
+            if (intInk <= 0) {
+                showInkAlert();
+            }
+        }
+
+        function showInkAlert() {
+            elements.inkAlertOverlay.classList.remove('hidden');
+        }
+
+
+        // --- BREATHING CIRCLE MINDFULNESS MEDITATION ---
+        const breathCycles = [
+            { txt: "천천히 들이쉬고 (Inhale)", scale: 1.5, progress: 100, textCol: "text-teal-400" },
+            { txt: "호흡을 멈추고 (Hold)", scale: 1.5, progress: 100, textCol: "text-amber-400" },
+            { txt: "다정히 내쉬고 (Exhale)", scale: 0.9, progress: 0, textCol: "text-emerald-400" }
+        ];
+        let breathStep = 0;
+
+        function runBreathingCycle() {
+            const current = breathCycles[breathStep];
+            elements.breathCircle.style.transform = `scale(${current.scale})`;
+            elements.breathTxt.innerText = current.txt;
+            elements.breathTxt.className = `text-xs font-semibold ${current.textCol}`;
+            elements.breathProgress.style.width = `${current.progress}%`;
+
+            // Toggle breathing timeline states iteratively
+            breathStep = (breathStep + 1) % breathCycles.length;
+        }
+
+        // Run cycle loop every 4 seconds dynamically
+        runBreathingCycle();
+        setInterval(runBreathingCycle, 4000);
+
+
+        // --- INTERACTIVE SYSTEM & UI INITIALIZATION ---
+
+        // Toggle Guide overlay (체본 보기 / 가리기)
+        elements.btnToggleGuide.addEventListener('click', () => {
+            appState.guideOn = !appState.guideOn;
+            if (appState.guideOn) {
+                elements.guideOverlay.classList.remove('opacity-0');
+                elements.guideOverlay.classList.add('opacity-25');
+                elements.btnToggleGuide.classList.add('text-teal-400', 'bg-stone-800');
+                elements.btnToggleGuide.classList.remove('text-stone-400', 'bg-stone-900/60');
+                showToast("체본(글귀 안내 가이드)을 표시합니다.");
+            } else {
+                elements.guideOverlay.classList.add('opacity-0');
+                elements.guideOverlay.classList.remove('opacity-25');
+                elements.btnToggleGuide.classList.remove('text-teal-400', 'bg-stone-800');
+                elements.btnToggleGuide.classList.add('text-stone-400', 'bg-stone-900/60');
+                showToast("순수한 빈 한지 위에 오직 마음을 담아 써보세요.");
+            }
+        });
+
+        // Dynamic theme customization (Light / Dark paper toggle)
+        elements.btnTheme.addEventListener('click', () => {
+            appState.isDarkMode = !appState.isDarkMode;
+            if (appState.isDarkMode) {
+                elements.canvasWrapper.className = "w-full h-full max-w-5xl max-h-[75vh] rounded-2xl shadow-2xl relative overflow-hidden transition-all duration-500 dark-hanji-bg border-4 border-stone-800";
+                elements.guideHanja.className = "text-[12vw] md:text-[8vw] font-bold text-stone-100/30 tracking-[2rem] pl-[2rem] text-center select-none";
+                elements.guideHangul.className = "text-lg md:text-2xl text-stone-300/40 mt-4 tracking-widest pl-[1.5rem] font-medium";
+                showToast("밤의 고요(어두운 한지) 화폭으로 전환되었습니다.");
+            } else {
+                elements.canvasWrapper.className = "w-full h-full max-w-5xl max-h-[75vh] rounded-2xl shadow-2xl relative overflow-hidden transition-all duration-500 hanji-bg border-4 border-stone-100";
+                elements.guideHanja.className = "text-[12vw] md:text-[8vw] font-bold text-stone-950/40 tracking-[2rem] pl-[2rem] text-center select-none";
+                elements.guideHangul.className = "text-lg md:text-2xl text-stone-600/50 mt-4 tracking-widest pl-[1.5rem] font-medium";
+                showToast("낮의 정취(밝은 한지) 화폭으로 전환되었습니다.");
+            }
+        });
+
+        // Brush Size Multipliers
+        elements.btnBrushInc.addEventListener('click', () => {
+            appState.brushSize = Math.min(60, appState.brushSize + 2);
+            elements.brushSizeDisplay.innerText = appState.brushSize;
+        });
+
+        elements.btnBrushDec.addEventListener('click', () => {
+            appState.brushSize = Math.max(4, appState.brushSize - 2);
+            elements.brushSizeDisplay.innerText = appState.brushSize;
+        });
+
+        // Brush Ink Density (Opacity) Slider
+        elements.brushOpacityInput.addEventListener('input', (e) => {
+            appState.brushOpacity = parseFloat(e.target.value);
+        });
+
+        // Color selection handler
+        elements.colorPickers.forEach(picker => {
+            picker.addEventListener('click', (e) => {
+                // Remove all borders
+                elements.colorPickers.forEach(p => p.classList.add('border-transparent'));
+                elements.colorPickers.forEach(p => p.classList.remove('border-white'));
+
+                const target = e.currentTarget;
+                target.classList.remove('border-transparent');
+                target.classList.add('border-white');
+                
+                appState.brushColor = target.getAttribute('data-color');
+                showToast(`붓글씨 색상이 ${target.title}로 변경되었습니다.`);
+            });
+        });
+
+        // --- IDIOM POPULATION & SELECT LOGIC ---
+        function selectPhrase(phrase) {
+            appState.selectedPhrase = phrase;
+            
+            // Set header displays
+            elements.selectedPhraseTitle.innerText = phrase.title;
+            elements.selectedPhraseMeaning.innerText = phrase.meaning;
+
+            // Update underlying guide trace
+            elements.guideHanja.innerText = phrase.hanja;
+            elements.guideHangul.innerText = phrase.hangul.split('').join(' ');
+
+            // Animate transition on selection
+            elements.guideOverlay.classList.remove('opacity-25', 'opacity-0');
+            setTimeout(() => {
+                if (appState.guideOn) {
+                    elements.guideOverlay.classList.add('opacity-25');
+                }
+            }, 150);
+
+            // Close responsive mobile menu sidebar on item selection
+            if (window.innerWidth < 768) {
+                elements.sidebar.classList.add('-translate-y-full', 'hidden');
+            }
+            
+            // Play calm sound on select
+            if (appState.soundOn && audioInitialized) {
+                synth.triggerAttackRelease("E4", "2n");
+            }
+            
+            showToast(`체본이 '${phrase.hangul}'로 정비되었습니다. 맑은 마음으로 따르십시오.`);
+        }
+
+        // 전체 등록 글귀들을 순환 이동하는 핵심 로직 추가
+        function selectNextPhrase() {
+            // 모든 카테고리의 데이터를 하나의 배열로 평탄화(Flatten)
+            const allPhrases = Object.values(idiomsData).flat();
+            let currentIndex = allPhrases.findIndex(p => p.hanja === appState.selectedPhrase.hanja);
+            let nextIndex = (currentIndex + 1) % allPhrases.length;
+            const nextPhrase = allPhrases[nextIndex];
+
+            // 변경될 글귀의 카테고리를 찾아서 좌측 사이드바 카테고리 탭 UI 동기화
+            let targetCategory = appState.currentCategory;
+            for (const [cat, phrases] of Object.entries(idiomsData)) {
+                if (phrases.some(p => p.hanja === nextPhrase.hanja)) {
+                    targetCategory = cat;
+                    break;
+                }
+            }
+
+            if (appState.currentCategory !== targetCategory) {
+                appState.currentCategory = targetCategory;
+                elements.categoryBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-stone-800', 'text-stone-100');
+                    b.classList.add('bg-stone-900/60', 'text-stone-400');
+                    if (b.getAttribute('data-category') === targetCategory) {
+                        b.classList.add('active', 'bg-stone-800', 'text-stone-100');
+                    }
+                });
+                populateIdioms(targetCategory);
+            }
+
+            // 새로운 기운으로 시작할 수 있도록 글씨가 바뀔 때 화폭을 자동으로 비워줌
+            ctx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
+            saveCanvasState();
+
+            selectPhrase(nextPhrase);
+        }
+
+        // 다음 글귀 버튼 클릭 이벤트 리스너 연결
+        elements.btnNextPhrase.addEventListener('click', selectNextPhrase);
+
+        function populateIdioms(category) {
+            elements.idiomsContainer.innerHTML = '';
+            const phrases = idiomsData[category] || [];
+
+            phrases.forEach(phrase => {
+                const item = document.createElement('div');
+                item.className = "p-3 bg-stone-900 border border-stone-800 hover:border-amber-600 rounded-lg cursor-pointer transition flex justify-between items-center group active:scale-95";
+                item.innerHTML = `
+                    <div>
+                        <div class="font-bold text-stone-200 group-hover:text-stone-100 flex items-center space-x-1">
+                            <span class="text-sm font-serif tracking-widest">${phrase.hanja}</span>
+                            <span class="text-xs text-stone-400">(${phrase.hangul})</span>
+                        </div>
+                        <p class="text-[10px] text-stone-400 group-hover:text-stone-300 mt-0.5 line-clamp-1">${phrase.meaning}</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-stone-600 group-hover:text-amber-500 text-xs transition"></i>
+                `;
+                item.addEventListener('click', () => selectPhrase(phrase));
+                elements.idiomsContainer.appendChild(item);
+            });
+        }
+
+        // Category switching
+        elements.categoryBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                elements.categoryBtns.forEach(b => {
+                    b.classList.remove('active', 'bg-stone-800', 'text-stone-100');
+                    b.classList.add('bg-stone-900/60', 'text-stone-400');
+                });
+                btn.classList.add('active', 'bg-stone-800', 'text-stone-100');
+                
+                const cat = btn.getAttribute('data-category');
+                appState.currentCategory = cat;
+                populateIdioms(cat);
+            });
+        });
+
+        // Mobile responsive toggles
+        elements.toggleSidebarBtn.addEventListener('click', () => {
+            elements.sidebar.classList.toggle('hidden');
+        });
+
+        elements.menuTrigger.addEventListener('click', () => {
+            elements.sidebar.classList.toggle('hidden');
+        });
+
+        // --- GLOBAL TOAST SYSTEM (Alert alternative) ---
+        let toastTimeout;
+        function showToast(message) {
+            elements.toastMsg.innerText = message;
+            elements.toast.classList.remove('translate-y-20', 'opacity-0');
+            elements.toast.classList.add('translate-y-0', 'opacity-100');
+            
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                elements.toast.classList.add('translate-y-20', 'opacity-0');
+                elements.toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // --- SYSTEM LOAD INITIATION ---
+        window.onload = function() {
+            // First display load
+            populateIdioms('life');
+            selectPhrase(idiomsData.life[0]);
+            resizeCanvas();
+            saveCanvasState();
+            
+            // Adjust to device resize dynamically
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Initializing ink display metrics
+            updateInkDisplay();
+        };
+    </script>
+</body>
+</html>
